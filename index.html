@@ -1,23 +1,37 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Naim Meeting Room</title><style>body{font-family:sans-serif;background:#0f172a;color:white;margin:0;padding:15px}h1{text-align:center}input,select,textarea{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:0;font-size:16px}button{width:100%;padding:14px;background:#22c55e;color:white;border:0;border-radius:10px;font-size:18px;font-weight:bold}.card{background:#1e293b;padding:12px;border-radius:12px;margin:10px 0}.boss{border-left:5px solid #22c55e}.ads{border-left:5px solid #3b82f6}.chat{border-left:5px solid #f59e0b}.video{border-left:5px solid #ef4444}.mkt{border-left:5px solid #a855f7}.res{border-left:5px solid #06b6d4}small{color:#94a3b8}</style></head><body>
-<h1>🤖 Naim Meeting Room</h1><p style="text-align:center"><small>Boss + 5 Agent - একসাথে মিটিং</small></p>
-<label>আপনার কাজটা লিখুন:</label><textarea id="task" rows="3" placeholder="যেমন: ঈদের জন্য Facebook Ads বানাও"></textarea>
-<label>কোন Agent কে ডাকবেন?</label><select id="agent"><option value="all">সবাইকে (Boss মিটিং করাবে)</option><option value="ads">Ads Agent</option><option value="manychat">ManyChat Agent</option><option value="video">Video Agent</option><option value="marketing">Marketing Agent</option><option value="research">Research Agent</option></select>
-<button onclick="startMeeting()">🚀 মিটিং শুরু করো</button><div id="result"></div>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naim Meeting Room - Real AI</title>
+<style>body{font-family:sans-serif;max-width:650px;margin:auto;padding:15px;background:#f0f2f5}h1{text-align:center}input,textarea,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}button{background:#00a400;color:#fff;font-weight:bold;border:none}.card{background:#fff;padding:12px;border-radius:12px;margin:10px 0}.boss{border-left:5px solid gold}.ads{border-left:5px solid #1877f2}.chat{border-left:5px solid #00a400}small{color:#666}</style></head>
+<body>
+<h1>🤖 Naim Meeting Room</h1>
+<small>🔑 Gemini Key (শুধু আপনার ফোনে থাকবে):</small>
+<input id="key" type="password" placeholder="AIzaSy... এখানে পেস্ট করুন">
+<button onclick="saveKey()">🔑 চাবি সেভ করো</button>
+<p id="keyStatus"></p>
+<label>আপনার কাজটা লিখুন:</label>
+<textarea id="task" rows="2" placeholder="যেমন: ঈদের জন্য Facebook Ads বানাও"></textarea>
+<button onclick="startMeeting()">🚀 মিটিং শুরু করো</button>
+<div id="result"></div>
 <script>
-function startMeeting(){
-let t=document.getElementById('task').value;
-let a=document.getElementById('agent').value;
-if(!t){alert('আগে কাজটা লিখুন ভাই!');return;}
+let history=[];
+function saveKey(){let k=document.getElementById('key').value.trim();if(!k){alert('আগে চাবি পেস্ট করুন');return}localStorage.setItem('gemini_key',k);document.getElementById('keyStatus').innerText='✅ চাবি সেভ হয়ে গেছে! এখন মিটিং করতে পারবেন';}
+window.onload=()=>{let k=localStorage.getItem('gemini_key');if(k){document.getElementById('key').value=k;document.getElementById('keyStatus').innerText='✅ চাবি আগেই সেভ করা আছে';}}
+async function askGemini(prompt){
+let k=localStorage.getItem('gemini_key');if(!k){alert('আগে উপরে Gemini চাবি দিয়ে সেভ করো ভাই!');return 'চাবি নাই';}
+let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+let d=await res.json();try{return d.candidates[0].content.parts[0].text}catch(e){return 'ভুল হইছে: '+(d.error?d.error.message:'আবার চেষ্টা করো')}}
+async function startMeeting(){
+let t=document.getElementById('task').value;if(!t){alert('আগে কাজটা লিখুন ভাই!');return}
 let r=document.getElementById('result');
-let h='<h2>📋 মিটিং চলছে...</h2>';
-h+='<div class="card boss"><b>👑 Boss Agent:</b><br>ঠিক আছে বস! "'+t+'" - এই কাজটা আমি ভাগ করে দিচ্ছি।</div>';
-if(a=='all'||a=='ads') h+='<div class="card ads"><b>📢 Ads Agent:</b><br>এই কাজের জন্য ৩ টা Ads আইডিয়া: 1) অফার + ভিডিও Ads 2) রিটার্গেটিং Ads 3) মেসেজ Ads। বাজেট ছোট দিয়ে শুরু করে যেটা চলে সেটা বাড়াবো।</div>';
-if(a=='all'||a=='manychat') h+='<div class="card chat"><b>🤖 ManyChat Agent:</b><br>আমি DM অটোমেশন বানাচ্ছি - কেউ কমেন্ট করলেই অটো মেসেজ যাবে, লিড ধরতে পারবেন।</div>';
-if(a=='all'||a=='video') h+='<div class="card video"><b>🎬 Video Agent:</b><br>ভিডিওর Hook: প্রথম ৩ সেকেন্ডে অফারটা বলবো। Reels এর জন্য ৩০ সেকেন্ডের স্ক্রিপ্ট বানিয়ে দিচ্ছি।</div>';
-if(a=='all'||a=='marketing') h+='<div class="card mkt"><b>📈 Marketing Agent:</b><br>অফার + প্রাইসিং + পোস্টিং প্ল্যান - ৭ দিনের ক্যাম্পেইন বানিয়ে দিলাম।</div>';
-if(a=='all'||a=='research') h+='<div class="card res"><b>🔍 Research Agent:</b><br>প্রতিযোগীরা এই টাইপ কাজে কি করছে, ট্রেন্ড কি চলছে - সেটা খুঁজে দিলাম।</div>';
-h+='<div class="card boss"><b>👑 Boss Agent:</b><br>বস, মিটিং শেষ। উপরের প্ল্যানটা কপি করে আমাকে বলেন - কোনটা দিয়ে শুরু করবো, আমি ডিটেইল বানিয়ে দিবো।</div>';
-r.innerHTML=h; window.scrollTo(0,document.body.scrollHeight);
-}
+r.innerHTML='<h2>📋 মিটিং চলছে...</h2><div class="card boss"><b>👑 Boss Agent:</b><br>ঠিক আছে ভাই, বুঝছি - '+t+'. আমি টিমকে ডাকতেছি, একটু দাঁড়ান...</div>';
+let boss=await askGemini('তুমি Boss Agent, বাংলায় কথা বলো, বন্ধুর মতো। ইউজারের কাজ: '+t+'. টিমকে কি কি ভাগ করে দিবে সংক্ষেপে বলো, আর ইউজারকে ১টা প্রশ্ন করো বাজেট/প্রোডাক্ট নিয়ে।');
+r.innerHTML+='<div class="card boss"><b>👑 Boss Agent:</b><br>'+boss+'</div>';
+let ads=await askGemini('তুমি Ads Agent, বাংলায় কথা বলো। কাজ: '+t+'. Boss বলেছে: '+boss+'. ৩টা Facebook Ads কপি বানাও, হুক + অফার + CTA সহ।');
+r.innerHTML+='<div class="card ads"><b>📢 Ads Agent:</b><br>'+ads+'</div>';
+let video=await askGemini('তুমি Video Agent, বাংলায় কথা বলো। কাজ: '+t+'. ৩০ সেকেন্ডের Reels স্ক্রিপ্ট বানাও।');
+r.innerHTML+='<div class="card chat"><b>🎬 Video Agent:</b><br>'+video+'</div>';
+let many=await askGemini('তুমি ManyChat Agent, বাংলায় কথা বলো। কাজ: '+t+'. ManyChat অটো রিপ্লাই ফ্লো বানাও, প্রথম মেসেজ + বাটন সহ।');
+r.innerHTML+='<div class="card chat"><b>💬 ManyChat Agent:</b><br>'+many+'</div>';
+r.innerHTML+='<div class="card boss"><b>👑 Boss Agent:</b><br>হয়ে গেছে ভাই! ✅ উপরের প্ল্যানটা পছন্দ হইলে বলেন, কোনটা আরো বিস্তারিত বানিয়ে দিবো?</div>';
+window.scrollTo(0,document.body.scrollHeight);}
 </script></body></html>
