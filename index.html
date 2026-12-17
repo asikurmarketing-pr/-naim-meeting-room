@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Naim Meeting Room</title><style>body{font-family:sans-serif;background:#0f172a;color:white;margin:0;padding:15px}h1{text-align:center}input,select,textarea{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:0;font-size:16px}button{width:100%;padding:14px;background:#22c55e;color:white;border:0;border-radius:10px;font-size:18px;font-weight:bold}.card{background:#1e293b;padding:12px;border-radius:12px;margin:10px 0}.boss{border-left:5px solid #22c55e}.ads{border-left:5px solid #3b82f6}.chat{border-left:5px solid #f59e0b}.video{border-left:5px solid #ef4444}.mkt{border-left:5px solid #a855f7}.res{border-left:5px solid #06b6d4}small{color:#94a3b8}</style></head><body>
+<h1>🤖 Naim Meeting Room</h1><p style="text-align:center"><small>Boss + 5 Agent - একসাথে মিটিং</small></p>
+<label>আপনার কাজটা লিখুন:</label><textarea id="task" rows="3" placeholder="যেমন: ঈদের জন্য Facebook Ads বানাও"></textarea>
+<label>কোন Agent কে ডাকবেন?</label><select id="agent"><option value="all">সবাইকে (Boss মিটিং করাবে)</option><option value="ads">Ads Agent</option><option value="manychat">ManyChat Agent</option><option value="video">Video Agent</option><option value="marketing">Marketing Agent</option><option value="research">Research Agent</option></select>
+<button onclick="startMeeting()">🚀 মিটিং শুরু করো</button><div id="result"></div>
+<script>
+function startMeeting(){
+let t=document.getElementById('task').value;
+let a=document.getElementById('agent').value;
+if(!t){alert('আগে কাজটা লিখুন ভাই!');return;}
+let r=document.getElementById('result');
+let h='<h2>📋 মিটিং চলছে...</h2>';
+h+='<div class="card boss"><b>👑 Boss Agent:</b><br>ঠিক আছে বস! "'+t+'" - এই কাজটা আমি ভাগ করে দিচ্ছি।</div>';
+if(a=='all'||a=='ads') h+='<div class="card ads"><b>📢 Ads Agent:</b><br>এই কাজের জন্য ৩ টা Ads আইডিয়া: 1) অফার + ভিডিও Ads 2) রিটার্গেটিং Ads 3) মেসেজ Ads। বাজেট ছোট দিয়ে শুরু করে যেটা চলে সেটা বাড়াবো।</div>';
+if(a=='all'||a=='manychat') h+='<div class="card chat"><b>🤖 ManyChat Agent:</b><br>আমি DM অটোমেশন বানাচ্ছি - কেউ কমেন্ট করলেই অটো মেসেজ যাবে, লিড ধরতে পারবেন।</div>';
+if(a=='all'||a=='video') h+='<div class="card video"><b>🎬 Video Agent:</b><br>ভিডিওর Hook: প্রথম ৩ সেকেন্ডে অফারটা বলবো। Reels এর জন্য ৩০ সেকেন্ডের স্ক্রিপ্ট বানিয়ে দিচ্ছি।</div>';
+if(a=='all'||a=='marketing') h+='<div class="card mkt"><b>📈 Marketing Agent:</b><br>অফার + প্রাইসিং + পোস্টিং প্ল্যান - ৭ দিনের ক্যাম্পেইন বানিয়ে দিলাম।</div>';
+if(a=='all'||a=='research') h+='<div class="card res"><b>🔍 Research Agent:</b><br>প্রতিযোগীরা এই টাইপ কাজে কি করছে, ট্রেন্ড কি চলছে - সেটা খুঁজে দিলাম।</div>';
+h+='<div class="card boss"><b>👑 Boss Agent:</b><br>বস, মিটিং শেষ। উপরের প্ল্যানটা কপি করে আমাকে বলেন - কোনটা দিয়ে শুরু করবো, আমি ডিটেইল বানিয়ে দিবো।</div>';
+r.innerHTML=h; window.scrollTo(0,document.body.scrollHeight);
+}
+</script></body></html>
