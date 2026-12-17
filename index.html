@@ -1,37 +1,40 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Naim Meeting Room - Real AI</title>
-<style>body{font-family:sans-serif;max-width:650px;margin:auto;padding:15px;background:#f0f2f5}h1{text-align:center}input,textarea,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}button{background:#00a400;color:#fff;font-weight:bold;border:none}.card{background:#fff;padding:12px;border-radius:12px;margin:10px 0}.boss{border-left:5px solid gold}.ads{border-left:5px solid #1877f2}.chat{border-left:5px solid #00a400}small{color:#666}</style></head>
+<title>Naim Meeting Room - 6 Agents</title>
+<style>body{font-family:sans-serif;max-width:650px;margin:auto;padding:15px;background:#f0f2f5}h1{text-align:center}input,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}button{background:#00a400;color:#fff;font-weight:bold;border:none}.card{background:#fff;padding:12px;border-radius:12px;margin:10px 0}.boss{border-left:5px solid gold}.ads{border-left:5px solid #1877f2}.chat{border-left:5px solid #00a400}.fb{border-left:5px solid #1877f2}.tik{border-left:5px solid #000}</style></head>
 <body>
 <h1>🤖 Naim Meeting Room</h1>
-<small>🔑 Gemini Key (শুধু আপনার ফোনে থাকবে):</small>
-<input id="key" type="password" placeholder="AIzaSy... এখানে পেস্ট করুন">
+<small>🔑 Gemini Key:</small>
+<input id="key" type="password" placeholder="এখানে পেস্ট করুন">
 <button onclick="saveKey()">🔑 চাবি সেভ করো</button>
 <p id="keyStatus"></p>
 <label>আপনার কাজটা লিখুন:</label>
-<textarea id="task" rows="2" placeholder="যেমন: ঈদের জন্য Facebook Ads বানাও"></textarea>
+<textarea id="task" rows="2" placeholder="যেমন: ঈদের জন্য পাঞ্জাবির Ads বানাও"></textarea>
 <button onclick="startMeeting()">🚀 মিটিং শুরু করো</button>
 <div id="result"></div>
 <script>
-let history=[];
-function saveKey(){let k=document.getElementById('key').value.trim();if(!k){alert('আগে চাবি পেস্ট করুন');return}localStorage.setItem('gemini_key',k);document.getElementById('keyStatus').innerText='✅ চাবি সেভ হয়ে গেছে! এখন মিটিং করতে পারবেন';}
+function saveKey(){let k=document.getElementById('key').value.trim();if(!k){alert('আগে চাবি পেস্ট করুন');return}localStorage.setItem('gemini_key',k);document.getElementById('keyStatus').innerText='✅ চাবি সেভ হয়ে গেছে!';}
 window.onload=()=>{let k=localStorage.getItem('gemini_key');if(k){document.getElementById('key').value=k;document.getElementById('keyStatus').innerText='✅ চাবি আগেই সেভ করা আছে';}}
 async function askGemini(prompt){
-let k=localStorage.getItem('gemini_key');if(!k){alert('আগে উপরে Gemini চাবি দিয়ে সেভ করো ভাই!');return 'চাবি নাই';}
-let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+let k=localStorage.getItem('gemini_key');if(!k){alert('আগে চাবি সেভ করো ভাই!');return 'চাবি নাই';}
+let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
 let d=await res.json();try{return d.candidates[0].content.parts[0].text}catch(e){return 'ভুল হইছে: '+(d.error?d.error.message:'আবার চেষ্টা করো')}}
 async function startMeeting(){
 let t=document.getElementById('task').value;if(!t){alert('আগে কাজটা লিখুন ভাই!');return}
 let r=document.getElementById('result');
-r.innerHTML='<h2>📋 মিটিং চলছে...</h2><div class="card boss"><b>👑 Boss Agent:</b><br>ঠিক আছে ভাই, বুঝছি - '+t+'. আমি টিমকে ডাকতেছি, একটু দাঁড়ান...</div>';
-let boss=await askGemini('তুমি Boss Agent, বাংলায় কথা বলো, বন্ধুর মতো। ইউজারের কাজ: '+t+'. টিমকে কি কি ভাগ করে দিবে সংক্ষেপে বলো, আর ইউজারকে ১টা প্রশ্ন করো বাজেট/প্রোডাক্ট নিয়ে।');
+r.innerHTML='<h2>📋 মিটিং চলছে... ৬ জন আসতেছে...</h2>';
+let boss=await askGemini('তুমি Boss Agent, বাংলায় কথা বলো। কাজ: '+t+'. টিমকে ভাগ করে দাও সংক্ষেপে, আর ১টা প্রশ্ন করো।');
 r.innerHTML+='<div class="card boss"><b>👑 Boss Agent:</b><br>'+boss+'</div>';
-let ads=await askGemini('তুমি Ads Agent, বাংলায় কথা বলো। কাজ: '+t+'. Boss বলেছে: '+boss+'. ৩টা Facebook Ads কপি বানাও, হুক + অফার + CTA সহ।');
+let fb=await askGemini('তুমি Facebook Page Agent, বাংলায় কথা বলো। কাজ: '+t+'. Facebook Page এর জন্য ৩টা পোস্ট ক্যাপশন + কখন পোস্ট করবে + পেজ গ্রো করার ৩টা টিপস দাও।');
+r.innerHTML+='<div class="card fb"><b>👍 Facebook Page Agent:</b><br>'+fb+'</div>';
+let tik=await askGemini('তুমি TikTok Agent, বাংলায় কথা বলো। কাজ: '+t+'. TikTok এর জন্য ৩টা ভাইরাল ভিডিও আইডিয়া + হুক + ক্যাপশন + হ্যাশট্যাগ দাও।');
+r.innerHTML+='<div class="card tik"><b>🎵 TikTok Agent:</b><br>'+tik+'</div>';
+let ads=await askGemini('তুমি Ads Agent, বাংলায় কথা বলো। কাজ: '+t+'. ৩টা Facebook Ads কপি বানাও, হুক + অফার + CTA সহ।');
 r.innerHTML+='<div class="card ads"><b>📢 Ads Agent:</b><br>'+ads+'</div>';
 let video=await askGemini('তুমি Video Agent, বাংলায় কথা বলো। কাজ: '+t+'. ৩০ সেকেন্ডের Reels স্ক্রিপ্ট বানাও।');
 r.innerHTML+='<div class="card chat"><b>🎬 Video Agent:</b><br>'+video+'</div>';
 let many=await askGemini('তুমি ManyChat Agent, বাংলায় কথা বলো। কাজ: '+t+'. ManyChat অটো রিপ্লাই ফ্লো বানাও, প্রথম মেসেজ + বাটন সহ।');
 r.innerHTML+='<div class="card chat"><b>💬 ManyChat Agent:</b><br>'+many+'</div>';
-r.innerHTML+='<div class="card boss"><b>👑 Boss Agent:</b><br>হয়ে গেছে ভাই! ✅ উপরের প্ল্যানটা পছন্দ হইলে বলেন, কোনটা আরো বিস্তারিত বানিয়ে দিবো?</div>';
+r.innerHTML+='<div class="card boss"><b>👑 Boss Agent:</b><br>হয়ে গেছে ভাই! ✅ এখন ৬ জনই কাজ দিছে। কোনটা আরো বিস্তারিত চান বলেন?</div>';
 window.scrollTo(0,document.body.scrollHeight);}
 </script></body></html>
