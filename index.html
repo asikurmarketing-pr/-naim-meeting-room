@@ -1,183 +1,318 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NAIM MEETING ROOM - AI Multi-Agent System</title>
+  <title>NAIM MEETING ROOM - AI Multi-Agent Command</title>
   <style>
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f0f2f5;
+      background-color: #0f172a;
       margin: 0;
-      padding: 15px;
-      color: #1c1e21;
+      padding: 14px;
+      color: #f8fafc;
     }
     .container {
-      max-width: 700px;
+      max-width: 900px;
       margin: auto;
-      background: #fff;
+      background: #1e293b;
       padding: 18px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border-radius: 14px;
+      border: 1px solid #334155;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
     h1 {
       text-align: center;
-      color: #1877f2;
+      color: #38bdf8;
       font-size: 22px;
-      margin-top: 0;
+      margin: 0 0 14px 0;
     }
-    .key-box, .task-box {
-      margin-bottom: 15px;
+    .top-panel {
+      background: #0f172a;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #e2e8f0;
     }
     input[type="password"], textarea {
       width: 100%;
       box-sizing: border-box;
       padding: 10px;
-      border: 1px solid #ccd0d5;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
       border-radius: 8px;
       font-size: 15px;
-      margin-top: 5px;
     }
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
       margin-top: 8px;
     }
-    .btn-save { background-color: #42b72a; color: white; }
-    .btn-start { background-color: #1877f2; color: white; }
-    .btn-voice { background-color: #ff5722; color: white; }
-    .btn-small {
-      background-color: #e4e6eb;
-      color: #050505;
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 11px 14px;
       border: none;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-    .status {
-      font-size: 14px;
-      margin-top: 5px;
-      color: #42b72a;
+      border-radius: 8px;
+      font-size: 15px;
       font-weight: bold;
+      cursor: pointer;
     }
-    .meeting-room {
-      margin-top: 20px;
+    .btn-save { background: #16a34a; color: #fff; }
+    .btn-voice { background: #ea580c; color: #fff; }
+    .btn-start { background: #0284c7; color: #fff; }
+    .btn-approve { background: #22c55e; color: #052e16; }
+    .btn-reject { background: #ef4444; color: #fff; }
+    .btn-small {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .status-bar {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #7dd3fc;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .agent-card {
-      background: #f8f9fa;
-      border-left: 5px solid #1877f2;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-top: 4px solid #38bdf8;
+      border-radius: 10px;
       padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      white-space: pre-wrap;
-      line-height: 1.5;
     }
-    .agent-header {
-      font-weight: bold;
-      font-size: 16px;
-      margin-bottom: 5px;
+    .agent-card.active {
+      border-color: #facc15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+    .boss { border-top-color: #f59e0b; }
+    .research { border-top-color: #3b82f6; }
+    .content { border-top-color: #10b981; }
+    .marketing { border-top-color: #ef4444; }
+    .creative { border-top-color: #a855f7; }
+    .technical { border-top-color: #14b8a6; }
+
+    .agent-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
     }
-    .boss { border-left-color: #f39c12; }
-    .research { border-left-color: #3498db; }
-    .content { border-left-color: #2ecc71; }
-    .marketing { border-left-color: #e74c3c; }
-    .creative { border-left-color: #9b59b6; }
-    .technical { border-left-color: #34495e; }
+    .agent-name {
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .agent-body {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .approval-box {
+      display: none;
+      background: #172554;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .approval-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+    .final-box {
+      display: none;
+      background: #052e16;
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .final-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #86efac;
+      margin-bottom: 8px;
+    }
+    .final-output {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 14px;
+      color: #f1f5f9;
+    }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>🤖 NAIM MEETING ROOM</h1>
+  <h1>🤖 NAIM MEETING ROOM — টিম ও বসের অনুমোদন রুম</h1>
 
-  <div class="key-box">
-    <label><b>🔑 Gemini API Key (শুধু আপনার ফোনে সেভ থাকবে):</b></label>
-    <input type="password" id="apiKey" placeholder="এখানে আপনার নতুন Gemini Key পেস্ট করুন" />
-    <button class="btn btn-save" onclick="saveKey()">🔑 চাবি সেভ করো</button>
-    <div id="keyStatus" class="status"></div>
+  <div class="top-panel">
+    <label>🔑 Gemini API Key (শুধু আপনার ব্রাউজারে সেভ থাকবে):</label>
+    <input type="password" id="apiKey" placeholder="এখানে আপনার Gemini API Key পেস্ট করুন" />
+    <div class="btn-row">
+      <button class="btn btn-save" onclick="saveKey()">🔑 চাবি সেভ করো</button>
+    </div>
+    <div id="keyStatus" style="margin-top:6px; font-size:13px; color:#86efac; font-weight:bold;"></div>
+
+    <label style="margin-top:12px;">📝 বস (আপনার) নির্দেশ / কাজ:</label>
+    <textarea id="taskInput" rows="2" placeholder="যেমন: ঈদের পাঞ্জাবির জন্য ফেসবুক এড, ক্যাপশন ও রিলস স্ক্রিপ্ট রেডি করো"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-voice" onclick="startVoiceInput()">🎤 কথা বলে নির্দেশ দিন</button>
+      <button class="btn btn-start" onclick="startDiscussion()">🚀 মিটিং ও আলোচনা শুরু করো</button>
+    </div>
   </div>
 
-  <div class="task-box">
-    <label><b>📝 আপনার নির্দেশ / কাজ লিখুন:</b></label>
-    <textarea id="taskInput" rows="3" placeholder="যেমন: ঈদের জন্য একটা ফেসবুক এড ও ভিডিও স্ক্রিপ্ট বানাও"></textarea>
-    <button class="btn btn-voice" onclick="startVoiceInput()">🎤 কথা বলে নির্দেশ দিন (Voice Input)</button>
-    <button class="btn btn-start" onclick="startMeeting()">🚀 মিটিং শুরু করো</button>
+  <div id="statusBar" class="status-bar">🟢 প্রস্তুত — নির্দেশ দিলে এজেন্টরা আলোচনা শুরু করবে।</div>
+
+  <div id="agentsGrid" class="agents-grid"></div>
+
+  <div id="approvalBox" class="approval-box">
+    <div class="approval-title">👑 বসের অনুমোদন প্রয়োজন!</div>
+    <div id="approvalSummary" style="font-size:14px; line-height:1.5; margin-bottom:10px; color:#e2e8f0;"></div>
+    <div class="btn-row">
+      <button class="btn btn-approve" onclick="approveAndExecute()">✅ অনুমতি দিন ও ফাইনাল কাজ তৈরি করুন</button>
+      <button class="btn btn-reject" onclick="rejectPlan()">❌ বাতিল করুন</button>
+    </div>
   </div>
 
-  <div id="meetingStatus" style="font-weight:bold; text-align:center; margin-top:10px;"></div>
-  <div id="meetingRoom" class="meeting-room"></div>
+  <div id="finalBox" class="final-box">
+    <div class="final-title">📦 এজেন্টদের সম্পন্ন করা ফাইনাল রেজাল্ট</div>
+    <div id="finalOutput" class="final-output"></div>
+    <div class="btn-row">
+      <button class="btn btn-small" onclick="copyFinalResult()">📋 কপি করুন</button>
+      <button class="btn btn-small" onclick="downloadFinalResult()">⬇️ ফাইল ডাউনলোড (.txt)</button>
+      <button class="btn btn-small" onclick="speakText(document.getElementById('finalOutput').innerText)">🔊 রেজাল্ট শুনুন</button>
+    </div>
+  </div>
 </div>
 
 <script>
   const MODEL_NAME = "gemini-3.5-flash-lite";
+  let currentTask = "";
+  let currentDiscussion = "";
 
-  // পেজ লোড হলে সেভ করা চাবি দেখাবে
+  const AGENTS = [
+    { id: "boss", name: "Boss/Manager", emoji: "👑", role: "তুমি মিটিং লিডার। নির্দেশ বিশ্লেষণ করে টিমের সদস্যদের কাজ বুঝিয়ে দাও।" },
+    { id: "research", name: "Researcher", emoji: "🔍", role: "তুমি রিসার্চ এজেন্ট। আগের কথা অনুযায়ী অডিয়েন্স, ট্রেন্ড ও মূল পয়েন্ট বের করো।" },
+    { id: "content", name: "Content Writer", emoji: "✍️", role: "তুমি কনটেন্ট এজেন্ট। আগের আলোচনার ওপর ভিত্তি করে পোস্ট ও ক্যাপশনের খসড়া তৈরি করো।" },
+    { id: "marketing", name: "Marketer", emoji: "📢", role: "তুমি মার্কেটিং এজেন্ট। অফার, হুক, অ্যাড অ্যাঙ্গেল ও টার্গেটিং প্রস্তাব দাও।" },
+    { id: "creative", name: "Creative/Editor", emoji: "🎨", role: "তুমি ক্রিয়েটিভ ও ভিডিও/ভিজ্যুয়াল প্ল্যানার। শট লিস্ট, রিলস স্ক্রিপ্ট ও ভিজ্যুয়াল ধারণা দাও।" },
+    { id: "technical", name: "Technical/Ops", emoji: "⚙️", role: "তুমি টেকনিক্যাল এজেন্ট। পাবলিশিং/অটোমেশন/ডেলিভারি চেকলিস্ট ও ঝুঁকি/সমাধান বলো।" }
+  ];
+
   window.onload = () => {
     const saved = localStorage.getItem("naim_gemini_key");
     if (saved) {
       document.getElementById("apiKey").value = saved;
       document.getElementById("keyStatus").innerText = "✅ চাবি সেভ আছে!";
     }
+    renderEmptyGrid();
   };
 
   function saveKey() {
     const key = document.getElementById("apiKey").value.trim();
     if (!key) {
-      alert("আগে চাবি পেস্ট করুন ভাই!");
+      alert("আগে Gemini API Key পেস্ট করুন!");
       return;
     }
     localStorage.setItem("naim_gemini_key", key);
     document.getElementById("keyStatus").innerText = "✅ চাবি সেভ হয়ে গেছে!";
   }
 
-  // ভয়েস ইনপুট (কথা বলে বাংলায় লেখা)
+  function renderEmptyGrid() {
+    const grid = document.getElementById("agentsGrid");
+    grid.innerHTML = "";
+    for (const a of AGENTS) {
+      grid.innerHTML += `
+        <div class="agent-card ${a.id}" id="card-${a.id}">
+          <div class="agent-top">
+            <span class="agent-name">${a.emoji} ${a.name}</span>
+            <button class="btn-small" onclick="speakAgent('${a.id}')">🔊 শুনুন</button>
+          </div>
+          <div class="agent-body" id="body-${a.id}">অপেক্ষায়...</div>
+        </div>
+      `;
+    }
+  }
+
+  function setActiveCard(id) {
+    document.querySelectorAll(".agent-card").forEach(el => el.classList.remove("active"));
+    if (id) {
+      const card = document.getElementById("card-" + id);
+      if (card) card.classList.add("active");
+    }
+  }
+
+  function speakText(text) {
+    if (!text || text === "অপেক্ষায়...") return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "bn-BD";
+    u.rate = 1;
+    window.speechSynthesis.speak(u);
+  }
+
+  function speakAgent(id) {
+    const body = document.getElementById("body-" + id);
+    if (body) speakText(body.innerText);
+  }
+
   function startVoiceInput() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      alert("আপনার ব্রাউজারে Voice Input সাপোর্ট করছে না। Chrome ব্যবহার করুন।");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert("এই ব্রাউজারে Voice Input সাপোর্ট করছে না। Chrome ব্যবহার করুন।");
       return;
     }
-    const recognition = new SpeechRecognition();
-    recognition.lang = "bn-BD";
-    recognition.start();
-    document.getElementById("meetingStatus").innerText = "🎤 শুনছি... কথা বলুন";
-
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      document.getElementById("taskInput").value = transcript;
-      document.getElementById("meetingStatus").innerText = "✅ কথা লেখা হয়ে গেছে!";
+    const rec = new SR();
+    rec.lang = "bn-BD";
+    rec.start();
+    document.getElementById("statusBar").innerText = "🎤 শুনছি... আপনার নির্দেশ বলুন";
+    rec.onresult = (e) => {
+      document.getElementById("taskInput").value = e.results[0][0].transcript;
+      document.getElementById("statusBar").innerText = "✅ কথা লেখা হয়ে গেছে! এখন মিটিং শুরু করুন।";
     };
-    recognition.onerror = () => {
-      document.getElementById("meetingStatus").innerText = "❌ কথা বুঝতে সমস্যা হয়েছে, আবার চেষ্টা করুন।";
+    rec.onerror = () => {
+      document.getElementById("statusBar").innerText = "❌ ভয়েস বুঝতে সমস্যা হয়েছে, আবার চেষ্টা করুন।";
     };
   }
 
-  // ভয়েস আউটপুট (এজেন্টের উত্তর পড়ে শোনানো)
-  function speakText(text) {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "bn-BD";
-    utterance.rate = 1;
-    window.speechSynthesis.speak(utterance);
-  }
-
-  // Gemini API কল ফাংশন
   async function askGemini(prompt) {
     const key = localStorage.getItem("naim_gemini_key");
     if (!key) {
-      alert("আগে চাবি সেভ করো ভাই!");
-      return "চাবি নাই";
+      alert("আগে চাবি সেভ করুন!");
+      return "চাবি পাওয়া যায়নি।";
     }
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${key}`;
@@ -189,99 +324,95 @@
         })
       });
       const data = await res.json();
-      if (data.error) {
-        return "ভুল হয়েছে: " + data.error.message;
-      }
-      return data.candidates[0].content.parts[0].text;
-    } catch (e) {
-      return "ইন্টারনেট বা API সমস্যা হয়েছে: " + e.message;
+      if (data.error) return "Error: " + data.error.message;
+      return data.candidates[0].content.parts[0].text.trim();
+    } catch (err) {
+      return "নেটওয়ার্ক বা API ত্রুটি: " + err.message;
     }
   }
 
-  function addAgentCard(id, name, emoji, text) {
-    const room = document.getElementById("meetingRoom");
-    const card = document.createElement("div");
-    card.className = `agent-card ${id}`;
-    const safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    card.innerHTML = `
-      <div class="agent-header">
-        <span>${emoji} ${name}</span>
-        <button class="btn-small" onclick="speakText(this.parentElement.nextElementSibling.innerText)">🔊 শুনুন</button>
-      </div>
-      <div>${safeText}</div>
-    `;
-    room.appendChild(card);
-  }
-
-  // ৬ জন এজেন্টের মিটিং লুপ
-  async function startMeeting() {
+  async function startDiscussion() {
     const task = document.getElementById("taskInput").value.trim();
-    if (!task) {
-      alert("কাজটা লিখুন ভাই!");
-      return;
-    }
     const key = localStorage.getItem("naim_gemini_key");
     if (!key) {
-      alert("আগে চাবি সেভ করো ভাই!");
+      alert("আগে চাবি সেভ করুন!");
+      return;
+    }
+    if (!task) {
+      alert("আগে আপনার নির্দেশ লিখুন বা বলুন!");
       return;
     }
 
-    const room = document.getElementById("meetingRoom");
-    const status = document.getElementById("meetingStatus");
-    room.innerHTML = "";
-    status.innerText = "📋 মিটিং চলছে... এজেন্টরা একে অপরের সাথে আলোচনা করছে...";
+    currentTask = task;
+    currentDiscussion = `বসের মূল নির্দেশ: ${task}\n\n`;
+    document.getElementById("approvalBox").style.display = "none";
+    document.getElementById("finalBox").style.display = "none";
+    renderEmptyGrid();
 
-    let discussionHistory = `Boss (Naim)-এর মূল নির্দেশ: ${task}\n\n`;
+    for (const agent of AGENTS) {
+      setActiveCard(agent.id);
+      document.getElementById("statusBar").innerText = `💬 আলোচনা চলছে: ${agent.emoji} ${agent.name} কথা বলছে...`;
+      document.getElementById("body-" + agent.id).innerText = "চিন্তা করে মতামত দিচ্ছে...";
 
-    const agents = [
-      {
-        id: "boss",
-        name: "Boss/Manager Agent",
-        emoji: "👑",
-        role: "তুমি Naim Meeting Room-এর ম্যানেজার। সংক্ষেপে সবাইকে কাজ ভাগ করে দাও এবং মিটিং শুরু করো।"
-      },
-      {
-        id: "research",
-        name: "Research Agent",
-        emoji: "🔍",
-        role: "তুমি রিসার্চ এজেন্ট। আগের আলোচনার ওপর ভিত্তি করে বাজার/অডিয়েন্স সম্পর্কে গুরুত্বপূর্ণ তথ্য ও আইডিয়া দাও।"
-      },
-      {
-        id: "content",
-        name: "Content Agent",
-        emoji: "✍️",
-        role: "তুমি কনটেন্ট এজেন্ট। আগের আলোচনা দেখে Facebook Page-এর জন্য একটি আকর্ষণীয় পোস্ট ক্যাপশন ও হুক লেখো।"
-      },
-      {
-        id: "marketing",
-        name: "Marketing Agent",
-        emoji: "📢",
-        role: "তুমি মার্কেটিং এজেন্ট। আগের কনটেন্টের ওপর ভিত্তি করে একটি Facebook Ad কপি ও টার্গেটিং প্ল্যান দাও।"
-      },
-      {
-        id: "creative",
-        name: "Creative Agent",
-        emoji: "🎨",
-        role: "তুমি ক্রিয়েটিভ এজেন্ট। আগের প্ল্যান দেখে একটি ৩০ সেকেন্ডের Reels/TikTok ভিডিও স্ক্রিপ্ট ও ছবির আইডিয়া দাও।"
-      },
-      {
-        id: "technical",
-        name: "Technical Agent",
-        emoji: "⚙️",
-        role: "তুমি টেকনিক্যাল এজেন্ট। পুরো আলোচনা দেখে সংক্ষেপে ফাইনাল অ্যাকশন প্ল্যান ও ManyChat/অটোমেশন পরামর্শ দাও।"
-      }
-    ];
+      const prompt = `${agent.role}
+মিটিংয়ে এখন পর্যন্ত যা আলোচনা হয়েছে:
+${currentDiscussion}
+সংক্ষিপ্ত ও স্পষ্ট বাংলায় তোমার মতামত/প্রস্তাব দাও যাতে পরের এজেন্ট সেটার ওপর ভিত্তি করে কথা বলতে পারে।`;
 
-    for (const agent of agents) {
-      status.innerText = `⏳ এখন কথা বলছে: ${agent.emoji} ${agent.name}...`;
-      const prompt = `${agent.role}\n\nএখন পর্যন্ত মিটিংয়ে যা আলোচনা হয়েছে:\n${discussionHistory}\n\nএবার তোমার অংশের উত্তর সংক্ষেপে বাংলায় দাও এবং আগের এজেন্টের কথার সাথে মিল রেখে বলো।`;
-      
       const reply = await askGemini(prompt);
-      addAgentCard(agent.id, agent.name, agent.emoji, reply);
-      discussionHistory += `${agent.name}: ${reply}\n\n`;
+      document.getElementById("body-" + agent.id).innerText = reply;
+      currentDiscussion += `${agent.name}: ${reply}\n\n`;
     }
 
-    status.innerText = "✅ মিটিং শেষ! সব এজেন্ট তাদের কাজ জমা দিয়েছে।";
+    setActiveCard(null);
+    document.getElementById("statusBar").innerText = "⏸️ আলোচনা শেষ! ফাইনাল কাজ করতে বসের অনুমোদনের অপেক্ষা।";
+    document.getElementById("approvalSummary").innerText =
+      `সব ৬ জন এজেন্ট "${currentTask}" কাজের পরিকল্পনা ও আলোচনা শেষ করেছে। আপনি অনুমতি দিলে তারা চূড়ান্ত ব্যবহারযোগ্য আউটপুট তৈরি করবে।`;
+    document.getElementById("approvalBox").style.display = "block";
+  }
+
+  async function approveAndExecute() {
+    document.getElementById("approvalBox").style.display = "none";
+    document.getElementById("statusBar").innerText = "⚡ বস অনুমতি দিয়েছেন! এজেন্টরা ফাইনাল রেজাল্ট তৈরি করছে...";
+
+    const finalPrompt = `তুমি Naim Meeting Room-এর এক্সিকিউশন টিমের প্রতিনিধি।
+বসের নির্দেশ: ${currentTask}
+
+এজেন্টদের মিটিংয়ের আলোচনা:
+${currentDiscussion}
+
+এখন কোনো অস্পষ্ট কথা না বলে সরাসরি ব্যবহারযোগ্য চূড়ান্ত রেজাল্ট (Final Deliverables) সাজিয়ে দাও বাংলায়:
+1. ফেসবুক পোস্ট ক্যাপশন ও হুক
+2. ফেসবুক অ্যাড কপি ও CTA
+3. ৩০ সেকেন্ডের রিলস/ভিডিও স্ক্রিপ্ট ও ভিজ্যুয়াল নির্দেশনা
+4. দ্রুত কার্যকর করার ধাপ (Action Checklist)`;
+
+    const finalText = await askGemini(finalPrompt);
+    document.getElementById("finalOutput").innerText = finalText;
+    document.getElementById("finalBox").style.display = "block";
+    document.getElementById("statusBar").innerText = "✅ বসের অনুমোদনে ফাইনাল কাজ সম্পন্ন হয়েছে!";
+  }
+
+  function rejectPlan() {
+    document.getElementById("approvalBox").style.display = "none";
+    document.getElementById("statusBar").innerText = "🛑 বস পরিকল্পনা বাতিল করেছেন। নতুন নির্দেশ দিয়ে আবার শুরু করুন।";
+  }
+
+  function copyFinalResult() {
+    const text = document.getElementById("finalOutput").innerText;
+    navigator.clipboard.writeText(text);
+    alert("ফাইনাল রেজাল্ট কপি হয়েছে!");
+  }
+
+  function downloadFinalResult() {
+    const text = document.getElementById("finalOutput").innerText;
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "naim-meeting-room-result.txt";
+    a.click();
+    URL.revokeObjectURL(url);
   }
 </script>
 
